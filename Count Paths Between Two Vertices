@@ -1,0 +1,43 @@
+////////////////////////////////                           Count Paths Between Two Vertices                          /////////////////////////////////
+
+
+
+
+
+
+
+
+import java.util.*;
+
+class Solution {
+    static final int MOD = 1000000007;
+
+    public int countPaths(ArrayList<ArrayList<Integer>> adj, int src, int dest) {
+        int V = adj.size();
+
+        int[] dp = new int[V];
+        Arrays.fill(dp, -1);
+
+        return dfs(src, dest, adj, dp);
+    }
+
+    private int dfs(int node, int dest,
+                    ArrayList<ArrayList<Integer>> adj, int[] dp) {
+
+        if (node == dest) {
+            return 1;
+        }
+
+        if (dp[node] != -1) {
+            return dp[node];
+        }
+
+        long count = 0;
+
+        for (int next : adj.get(node)) {
+            count = (count + dfs(next, dest, adj, dp)) % MOD;
+        }
+
+        return dp[node] = (int) count;
+    }
+}
