@@ -1,0 +1,74 @@
+///////////////////////////////                          Count Strongly Connected Components                           /////////////////////////////
+
+
+
+
+
+
+
+
+class Solution {
+    public void dfs1(int node, ArrayList<ArrayList<Integer>> adj,
+                     boolean[] vis, Stack<Integer> st) {
+        vis[node] = true;
+
+        for (int nei : adj.get(node)) {
+            if (!vis[nei]) {
+                dfs1(nei, adj, vis, st);
+            }
+        }
+
+        st.push(node);
+    }
+
+    public void dfs2(int node, ArrayList<ArrayList<Integer>> adjT,
+                     boolean[] vis) {
+        vis[node] = true;
+
+        for (int nei : adjT.get(node)) {
+            if (!vis[nei]) {
+                dfs2(nei, adjT, vis);
+            }
+        }
+    }
+
+    public int countSCC(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+
+        boolean[] vis = new boolean[V];
+        Stack<Integer> st = new Stack<>();
+
+        for (int i = 0; i < V; i++) {
+            if (!vis[i]) {
+                dfs1(i, adj, vis, st);
+            }
+        }
+
+        ArrayList<ArrayList<Integer>> adjT = new ArrayList<>();
+
+        for (int i = 0; i < V; i++) {
+            adjT.add(new ArrayList<>());
+        }
+
+        for (int i = 0; i < V; i++) {
+            for (int nei : adj.get(i)) {
+                adjT.get(nei).add(i);
+            }
+        }
+
+        Arrays.fill(vis, false);
+
+        int count = 0;
+
+        while (!st.isEmpty()) {
+            int node = st.pop();
+
+            if (!vis[node]) {
+                count++;
+                dfs2(node, adjT, vis);
+            }
+        }
+
+        return count;
+    }
+}
