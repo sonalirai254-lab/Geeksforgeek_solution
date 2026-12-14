@@ -1,0 +1,113 @@
+//////////////////////////////////////                             Reachable Rooms                            ///////////////////////////////////////
+
+
+
+
+
+
+
+
+import java.util.*;
+
+class Solution {
+    public int reachableRooms(int n, int[][] gates) {
+        ArrayList<Integer>[] adj = new ArrayList[n + 1];
+        ArrayList<Integer>[] rev = new ArrayList[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            adj[i] = new ArrayList<>();
+            rev[i] = new ArrayList<>();
+        }
+
+        for (int[] e : gates) {
+            adj[e[0]].add(e[1]);
+            rev[e[1]].add(e[0]);
+        }
+
+        boolean[] vis = new boolean[n + 1];
+        ArrayList<Integer> order = new ArrayList<>();
+        int[] stack = new int[n + 1];
+        int[] index = new int[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            if (vis[i]) continue;
+
+            int top = 0;
+            stack[top] = i;
+            vis[i] = true;
+
+            while (top >= 0) {
+                int u = stack[top];
+
+                if (index[u] < adj[u].size()) {
+                    int v = adj[u].get(index[u]++);
+
+                    if (!vis[v]) {
+                        vis[v] = true;
+                        stack[++top] = v;
+                    }
+                } else {
+                    order.add(u);
+                    top--;
+                }
+            }
+        }
+
+        int[] comp = new int[n + 1];
+        Arrays.fill(comp, -1);
+
+        ArrayList<Integer> sizes = new ArrayList<>();
+        int id = 0;
+
+        for (int i = order.size() - 1; i >= 0; i--) {
+            int start = order.get(i);
+
+            if (comp[start] != -1) continue;
+
+            int count = 0;
+            Stack<Integer> st = new Stack<>();
+
+            st.push(start);
+            comp[start] = id;
+
+            while (!st.isEmpty()) {
+                int u = st.pop();
+                count++;
+
+                for (int v : rev[u]) {
+                    if (comp[v] == -1) {
+                        comp[v] = id;
+                        st.push(v);
+                    }
+                }
+            }
+
+            sizes.add(count);
+            id++;
+        }
+
+        int[] out = new int[id];
+
+        for (int[] e : gates) {
+            int u = comp[e[0]];
+            int v = comp[e[1]];
+
+            if (u != v) {
+                out[u]++;
+            }
+        }
+
+        int ans = 0;
+        int sinkCount = 0;
+
+        for (int i = 0; i < id; i++) {
+            if (out[i] == 0) {
+                sinkCount++;
+                ans = sizes.get(i);
+            }
+        }
+
+        return sinkCount == 1 ? ans : 0;
+    }
+}
+
