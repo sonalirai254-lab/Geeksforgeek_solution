@@ -1,0 +1,75 @@
+///////////////////////////////////////                        Longest Equal Subarray with K Increments                         //////////////////////////////////////////
+
+
+
+
+
+
+
+
+import java.util.*;
+
+class Solution {
+
+    public int longestEqualK(int[] arr, int k) {
+        int n = arr.length;
+
+        long[] prefix = new long[n + 1];
+
+        for (int i = 0; i < n; i++) {
+            prefix[i + 1] = prefix[i] + arr[i];
+        }
+
+        int low = 1, high = n;
+        int ans = 1;
+
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+
+            if (check(arr, prefix, mid, k)) {
+                ans = mid;
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return ans;
+    }
+
+    private boolean check(int[] arr, long[] prefix,
+                          int len, int k) {
+
+        Deque<Integer> dq = new ArrayDeque<>();
+
+        for (int i = 0; i < arr.length; i++) {
+
+            while (!dq.isEmpty() && arr[dq.peekLast()] <= arr[i]) {
+                dq.pollLast();
+            }
+
+            dq.offerLast(i);
+
+            if (i >= len) {
+                if (dq.peekFirst() <= i - len) {
+                    dq.pollFirst();
+                }
+            }
+
+            if (i >= len - 1) {
+                int left = i - len + 1;
+
+                long sum = prefix[i + 1] - prefix[left];
+                long max = arr[dq.peekFirst()];
+
+                long operations = max * len - sum;
+
+                if (operations <= k) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
