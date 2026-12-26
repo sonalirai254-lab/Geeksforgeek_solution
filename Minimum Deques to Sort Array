@@ -1,0 +1,42 @@
+/////////////////////////////////                 Minimum Deques to Sort Array               //////////////////////////////////
+
+
+
+
+
+
+
+
+import java.util.*;
+
+class Solution {
+    public int minDeques(int[] arr) {
+        int n = arr.length;
+
+        int[] sorted = arr.clone();
+        Arrays.sort(sorted);
+
+        HashMap<Integer, Integer> map = new HashMap<>();
+
+        for (int i = 0; i < n; i++) {
+            map.put(arr[i], i);
+        }
+
+        int[] idx = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            idx[i] = map.get(sorted[i]);
+        }
+
+        int peaks = 0;
+
+        for (int i = 1; i < n - 1; i++) {
+            if (idx[i] > idx[i - 1] && idx[i] > idx[i + 1]) {
+                peaks++;
+            }
+        }
+
+        return peaks + 1;
+    }
+}
+
