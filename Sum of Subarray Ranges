@@ -1,0 +1,48 @@
+//  Sum of Subarray Ranges   //
+
+
+class Solution:
+    def subarrayRanges(self, arr: list[int]) -> int:
+
+             n = len(arr)
+             right_le = [n]*n # find the right boundary when <= 
+
+             stack = []
+             for i in range(n):
+                 while stack and arr[stack[-1]] >= arr[i]:
+                     right_le[stack[-1]] = i
+                     stack.pop()
+                 stack.append(i)
+
+             stack.clear()
+             left_lt = [-1]*n 
+             for i in range(n-1, -1, -1):
+                 while stack and arr[stack[-1]] > arr[i]:
+                     left_lt[stack[-1]] = i
+                     stack.pop()
+                 stack.append(i)
+
+             stack.clear()
+             right_ge = [n]*n
+
+             for i in range(n):
+                 while stack and arr[stack[-1]] <= arr[i]:
+                     right_ge[stack[-1]] = i
+                     stack.pop()
+                 stack.append(i)
+
+             stack.clear()
+             left_gt = [-1]*n
+             for i in range(n-1, -1, -1):
+                 while stack and arr[stack[-1]] < arr[i]:
+                     left_gt[stack[-1]] = i
+                     stack.pop()
+                 stack.append(i)
+             ans = 0
+
+             for i in range(n):
+                 c1 = (i-left_lt[i])*(right_le[i] -i)
+                 ans -= c1*arr[i]
+                 c2 = (i-left_gt[i])*(right_ge[i] -i)
+                 ans += c2*arr[i]
+             return ans
