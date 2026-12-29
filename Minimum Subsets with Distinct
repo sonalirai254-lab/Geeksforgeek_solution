@@ -1,0 +1,13 @@
+//  Minimum Subsets with Distinct  //
+
+
+
+class Solution:
+    def minSubsets(self, arr: list[int]) -> int:
+        # code here
+        freq = {}
+
+        for num in arr:
+            freq[num] = freq.get(num, 0) + 1
+
+        return max(freq.values())
