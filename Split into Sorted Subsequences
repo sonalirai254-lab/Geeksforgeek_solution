@@ -1,0 +1,41 @@
+//////////////////////////////////////                          Split into Sorted Subsequences                              ///////////////////////////////////////
+
+
+
+
+
+
+
+import java.util.*;
+
+class Solution {
+    public int minDecreasingSub(ArrayList<Integer> arr) {
+
+        TreeMap<Integer, Integer> map = new TreeMap<>();
+
+        for (int num : arr) {
+
+            Integer key = map.higherKey(num);
+
+            if (key != null) {
+                int count = map.get(key);
+
+                if (count == 1) {
+                    map.remove(key);
+                } else {
+                    map.put(key, count - 1);
+                }
+            }
+
+            map.put(num, map.getOrDefault(num, 0) + 1);
+        }
+
+        int ans = 0;
+
+        for (int count : map.values()) {
+            ans += count;
+        }
+
+        return ans;
+    }
+}
